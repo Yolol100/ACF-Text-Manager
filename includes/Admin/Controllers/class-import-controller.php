@@ -38,8 +38,6 @@ final class Import_Controller {
 	}
 
 	public function prepare_import(): void {
-		$this->extend_import_time_limit();
-
 		try {
 			// Import is intentionally automatic: the selected admin item must not force the import target.
 			$selected_reference = '';
@@ -106,13 +104,13 @@ final class Import_Controller {
 						sanitize_file_name( (string) $file['name'] )
 					);
 
-					$all_operations = array_merge( $all_operations, $plan['operations'] ?? array() );
+					array_push( $all_operations, ...( $plan['operations'] ?? array() ) );
 					$total_rows    += (int) ( $plan['summary']['total_rows'] ?? 0 );
 					$update_count  += (int) ( $plan['summary']['update_count'] ?? 0 );
 					$skipped_count += (int) ( $plan['summary']['skipped_count'] ?? 0 );
-					$all_warnings    = array_merge( $all_warnings, (array) ( $plan['summary']['warnings'] ?? array() ) );
-					$unmapped_columns = array_merge( $unmapped_columns, (array) ( $plan['summary']['unmapped_columns'] ?? array() ) );
-					$rollback_rows     = array_merge( $rollback_rows, (array) ( $plan['rollback_rows'] ?? array() ) );
+					array_push( $all_warnings, ...(array) ( $plan['summary']['warnings'] ?? array() ) );
+					array_push( $unmapped_columns, ...(array) ( $plan['summary']['unmapped_columns'] ?? array() ) );
+					array_push( $rollback_rows, ...(array) ( $plan['rollback_rows'] ?? array() ) );
 					$has_media_rename  = $has_media_rename || $this->plan_has_media_rename_updates( $plan );
 					$last_target_ref  = (string) ( $target['reference'] ?? $last_target_ref );
 
@@ -191,11 +189,6 @@ final class Import_Controller {
 		}
 	}
 
-
-	private function extend_import_time_limit(): void {
-		// Execution limits are controlled by the host and WordPress environment.
-	}
-
 	private function get_requested_import_options(): array {
 		return array(
 			'skip_empty_values'    => $this->request_has_enabled_checkbox( 'skip_empty_values' ),
@@ -234,8 +227,6 @@ final class Import_Controller {
 	}
 
 	public function process_import(): void {
-		$this->extend_import_time_limit();
-
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- AJAX nonce is verified in assert_ajax_permissions() before this value is read.
 		$token  = isset( $_POST['token'] ) ? sanitize_text_field( wp_unslash( $_POST['token'] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
