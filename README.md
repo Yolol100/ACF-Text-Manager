@@ -148,3 +148,5 @@ I am **Andrew Baeten**, a WordPress Developer with **10 years of experience**, *
 ## License
 
 GPL-2.0-or-later. See `LICENSE` and the plugin metadata.
+
+<!-- Documentation-only CI verification. Temporary test change; do not merge. -->
