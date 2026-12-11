@@ -88,8 +88,8 @@
         }
         function getFocusableElements(container) {
             return Array.from(container.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')).filter(function (element) {
-                return !element.disabled && !element.hasAttribute('hidden');
-            });
+                return element.tabIndex >= 0 && !element.matches(':disabled') && !element.closest('[hidden], [inert]') && element.getClientRects().length > 0 && window.getComputedStyle(element).visibility === 'visible';
+            }).sort((a, b) => (a.tabIndex || Number.MAX_SAFE_INTEGER) - (b.tabIndex || Number.MAX_SAFE_INTEGER));
         }
         const progressModal = createProgressModal();
         function setProgressWarnings(warnings) {
@@ -160,10 +160,19 @@
             }
             const focusables = getFocusableElements(progressModal.dialog || progressModal.root);
             if (!focusables.length) {
+                event.preventDefault();
+                if (progressModal.dialog) {
+                    progressModal.dialog.focus();
+                }
                 return;
             }
             const first = focusables[0];
             const last = focusables[focusables.length - 1];
+            if (focusables.indexOf(document.activeElement) === -1) {
+                event.preventDefault();
+                (event.shiftKey ? last : first).focus();
+                return;
+            }
             if (event.shiftKey && document.activeElement === first) {
                 event.preventDefault();
                 last.focus();
